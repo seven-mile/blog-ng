@@ -8,7 +8,10 @@ export const getStaticPaths = (async () => {
   const posts = await getCollection("typst")
   return posts
     .filter(post => backendFor(post.id) === "dom")
-    .map(post => ({ params: { slug: post.id }, props: { file: post.filePath } }))
+    .map(post => ({
+      params: { slug: post.id },
+      props: { file: post.filePath },
+    }))
 }) satisfies GetStaticPaths
 
 export const GET: APIRoute = ({ props }) =>
