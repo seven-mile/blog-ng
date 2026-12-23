@@ -1,3 +1,5 @@
+import { buildTextLayer } from "./text-layer"
+
 interface Layout {
   width: number
   svg: string
@@ -14,7 +16,7 @@ export function mergeLayouts(layouts: Layout[]): string {
 
   const bodies = layouts.map(({ width, svg }) => {
     const targets = new Map<string, string>()
-    const body = svg
+    const markup = svg
       // The script handles jumps and text selection; anchors and CSS do here.
       .replace(/<script[\s\S]*?<\/script>/g, "")
       .replace(/<style[\s\S]*?<\/style>/g, "")
@@ -26,7 +28,6 @@ export function mergeLayouts(layouts: Layout[]): string {
         }
         return ""
       })
-      .replace(/ data-(?:tid|hint)="[^"]*"/g, "")
       .replace(
         /<image class="typst-image" width="([\d.]+)" height="([\d.]+)" xlink:href="([^"]+)"([^>]*?)(?:\/>|><\/image>)/g,
         (_, w: string, h: string, href: string, rest: string) => {
@@ -57,6 +58,8 @@ export function mergeLayouts(layouts: Layout[]): string {
       .replace(/<(\/?)h5:/g, "<$1")
       .replace(/ xmlns(?::\w+)?="[^"]*"/g, "")
       .replace(/<svg style="[^"]*"/, "<svg")
+    const body = buildTextLayer(markup)
+      .replace(/ data-(?:tid|hint)="[^"]*"/g, "")
       .replace(/<\/svg>\s*$/, `${[...targets.values()].join("")}</svg>`)
     return `<div class="typst-layout" data-width="${width}">${body}</div>`
   })

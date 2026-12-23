@@ -33,3 +33,4 @@ TYPST_BACKEND=dom npm run dev
 ```
 
 The `svg` backend typesets each post at several page widths, and CSS shows the one that fits the screen.
+Its text is selectable through one invisible HTML layer per width, which `src/typst/text-layer.ts` builds.

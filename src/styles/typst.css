@@ -60,31 +60,65 @@
   stroke: var(--glyph_stroke);
 }
 
-.typst-layout .typst-text {
-  pointer-events: bounding-box;
-}
-
 .typst-layout .pseudo-link {
   cursor: pointer;
   fill: transparent;
   pointer-events: all;
 }
 
-/* Invisible text over the glyphs: selection, search and screen readers. */
-.typst-layout .tsel {
+/*
+ * Invisible text over the glyphs: selection, search and screen readers.
+ * src/typst/text-layer.ts sets the sizes. Avoid `position`, `transform` and
+ * `opacity` in here, which Safari misplaces inside a `foreignObject`.
+ */
+.typst-text-layer {
   color: transparent;
-  height: 100%;
-  left: 0;
-  position: fixed;
-  text-align: justify;
-  text-align-last: justify;
-  white-space: pre;
-  width: 100%;
+  font-family: monospace;
+  font-size: 0;
+  line-height: 0;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }
 
-.typst-layout .tsel::selection {
-  background: #7db9dea0;
+.typst-text-layer p {
+  margin: 0;
+}
+
+.typst-text-layer :is(span, a) {
+  box-sizing: content-box;
+  display: inline-block;
+  vertical-align: top;
+}
+
+.typst-text-layer .typst-line {
+  white-space: pre;
+}
+
+.typst-text-layer .typst-line > * {
   color: transparent;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.typst-text-layer ::selection {
+  background: transparent;
+  color: transparent;
+}
+
+.typst-text-layer .typst-line > ::selection {
+  background: #7db9dea0;
+}
+
+/* The layer reaches into the page's margins. Clip what is off the screen. */
+@supports (overflow: clip) {
+  html {
+    overflow-x: clip;
+  }
+
+  .typst-layout > svg,
+  .typst-text-layer {
+    overflow: visible;
+  }
 }
 
 /* `html` backend */
