@@ -1,0 +1,110 @@
+/* `svg` backend: one layout per page width, picked by the column's width. */
+
+.typst-svg {
+  container-type: inline-size;
+}
+
+.typst-shared {
+  position: absolute;
+}
+
+.typst-layout {
+  display: none;
+}
+
+.typst-layout > svg {
+  display: block;
+  fill: none;
+  height: auto;
+  margin: 0 auto;
+  /* 1.17 is `domScale` in src/typst/config.ts. */
+  max-width: calc(var(--typst-width) * 1.17px);
+  width: 100%;
+}
+
+.typst-layout[data-width="540"] {
+  --typst-width: 540;
+}
+
+.typst-layout[data-width="380"] {
+  --typst-width: 380;
+}
+
+.typst-layout[data-width="300"] {
+  --typst-width: 300;
+}
+
+@container (width >= 540px) {
+  .typst-layout[data-width="540"] {
+    display: block;
+  }
+}
+
+@container (360px <= width < 540px) {
+  .typst-layout[data-width="380"] {
+    display: block;
+  }
+}
+
+@container (width < 360px) {
+  .typst-layout[data-width="300"] {
+    display: block;
+  }
+}
+
+.typst-layout path.outline_glyph,
+.typst-layout .outline_glyph path,
+.typst-shared path.outline_glyph,
+.typst-shared .outline_glyph path {
+  fill: var(--glyph_fill);
+  stroke: var(--glyph_stroke);
+}
+
+.typst-layout .typst-text {
+  pointer-events: bounding-box;
+}
+
+.typst-layout .pseudo-link {
+  cursor: pointer;
+  fill: transparent;
+  pointer-events: all;
+}
+
+/* Invisible text over the glyphs: selection, search and screen readers. */
+.typst-layout .tsel {
+  color: transparent;
+  height: 100%;
+  left: 0;
+  position: fixed;
+  text-align: justify;
+  text-align-last: justify;
+  white-space: pre;
+  width: 100%;
+}
+
+.typst-layout .tsel::selection {
+  background: #7db9dea0;
+  color: transparent;
+}
+
+/* `html` backend */
+
+.typst-html {
+  font-family: var(--fontFamily-serif);
+}
+
+.typst-html .typst-frame {
+  max-width: 100%;
+  overflow: visible;
+}
+
+.typst-html .typst-equation {
+  margin-bottom: var(--spacing-8);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.typst-html img {
+  height: auto;
+  max-width: 100%;
+}

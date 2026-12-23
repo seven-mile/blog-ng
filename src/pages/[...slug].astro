@@ -1,0 +1,81 @@
+---
+import { render } from "astro:content"
+import Bio from "../components/Bio.astro"
+import TypstDom from "../components/TypstDom.astro"
+import Layout from "../layouts/Layout.astro"
+import { formatDate, getPosts, postUrl } from "../lib/posts"
+import { backendFor } from "../typst/config"
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, next: posts[index - 1], previous: posts[index + 1] },
+  }))
+}
+
+const { post, previous, next } = Astro.props
+const { Content } = await render(post)
+const drawnInBrowser =
+  post.collection === "typst" && backendFor(post.id) === "dom"
+---
+
+<Layout title={post.data.title} description={post.data.description}>
+  <article class="blog-post" itemscope itemtype="http://schema.org/Article">
+    <header>
+      <h1 itemprop="headline">{post.data.title}</h1>
+      <p>{formatDate(post.data.date)}</p>
+    </header>
+    <section itemprop="articleBody">
+      {
+        drawnInBrowser ? (
+          <TypstDom src={`/typst/${post.id}.multi.sir`} />
+        ) : (
+          <Content />
+        )
+      }
+    </section>
+    <hr />
+    <footer>
+      <Bio />
+    </footer>
+  </article>
+  <nav class="blog-post-nav">
+    <ul
+      style="display: flex; flex-wrap: wrap; justify-content: space-between; list-style: none; padding: 0"
+    >
+      <li>
+        {
+          previous && (
+            <a href={postUrl(previous)} rel="prev">
+              ← {previous.data.title}
+            </a>
+          )
+        }
+      </li>
+      <li>
+        {
+          next && (
+            <a href={postUrl(next)} rel="next">
+              {next.data.title} →
+            </a>
+          )
+        }
+      </li>
+    </ul>
+  </nav>
+</Layout>
+
+<script>
+  // Images are scaled to the column, so let a click open the full size.
+  for (const image of document.querySelectorAll<HTMLImageElement>(
+    ".blog-post section :is(p, li) > img",
+  )) {
+    const link = document.createElement("a")
+    link.href = image.src
+    link.target = "_blank"
+    link.rel = "noopener"
+    image.replaceWith(link)
+    link.append(image)
+  }
+</script>

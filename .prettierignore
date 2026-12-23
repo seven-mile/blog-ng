@@ -1,4 +1,7 @@
-.cache
-package.json
+.astro
+dist
+node_modules
 package-lock.json
-public
+content
+src/styles/normalize.css
+src/styles/prism.css

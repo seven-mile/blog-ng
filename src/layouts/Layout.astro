@@ -1,0 +1,87 @@
+---
+import "@fontsource/source-serif-pro"
+import "../styles/normalize.css"
+import "../styles/style.css"
+import "../styles/prism.css"
+import "../styles/typst.css"
+
+import { execFileSync } from "node:child_process"
+import { getImage } from "astro:assets"
+import favicon from "../assets/favicon.png"
+import { site } from "../site"
+
+interface Props {
+  title: string
+  description?: string
+}
+
+const { title, description = site.description } = Astro.props
+const isRootPath = Astro.url.pathname === "/"
+
+const icon = await getImage({ src: favicon, width: 32, format: "png" })
+const touchIcon = await getImage({ src: favicon, width: 192, format: "png" })
+
+const revision = execFileSync("git", ["rev-parse", "HEAD"], {
+  encoding: "utf8",
+}).trim()
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title} | {site.title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:creator" content={site.social.twitter} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="7mile RSS Feed"
+      href="/rss.xml"
+    />
+    <link rel="icon" href={icon.src} type="image/png" />
+    <link rel="apple-touch-icon" href={touchIcon.src} />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <div class="global-wrapper" data-is-root-path={String(isRootPath)}>
+      <header class="global-header">
+        {
+          isRootPath ? (
+            <>
+              <div>
+                <h1 class="main-heading">
+                  <a href="/">{site.title}</a>
+                </h1>
+                <h4 class="main-subtitle">{site.description}</h4>
+              </div>
+              <span style="flex-grow: 1" />
+              <div class="main-contacts">
+                <slot name="contacts" />
+              </div>
+            </>
+          ) : (
+            <a class="header-link-home" href="/">
+              {site.title}
+            </a>
+          )
+        }
+      </header>
+      <main><slot /></main>
+      <footer>
+        Generated from{" "}
+        <a href={`${site.repo}/commit/${revision}`}
+          >blog-ng@{revision.slice(0, 7)}</a
+        >{" "}by{" "}<a href="https://astro.build">Astro</a>.
+      </footer>
+    </div>
+  </body>
+</html>
