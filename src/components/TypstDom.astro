@@ -1,0 +1,61 @@
+---
+import "@7mile/enhanced-typst-svg/dist/style.css"
+import { domScale } from "../typst/config"
+
+interface Props {
+  /** URL of the post's Typst vector data. */
+  src: string
+}
+
+const { src } = Astro.props
+---
+
+<typst-dom class="typst-app" data-src={src} data-scale={domScale}></typst-dom>
+
+<style>
+  typst-dom {
+    display: block;
+  }
+</style>
+
+<script>
+  import { createTypstRenderer } from "@myriaddreamin/typst.ts"
+  import wasmUrl from "@myriaddreamin/typst-ts-renderer/pkg/typst_ts_renderer_bg.wasm?url"
+
+  // The renderer calls this hook after drawing each page and needs it to exist.
+  Object.assign(window, { typstBindSvgDom() {} })
+
+  class TypstDom extends HTMLElement {
+    async connectedCallback() {
+      const scale = Number(this.dataset.scale)
+      this.style.setProperty("--typst-dom-scale", String(scale))
+
+      const renderer = createTypstRenderer()
+      const [artifact] = await Promise.all([
+        fetch(this.dataset.src!).then(response => {
+          if (!response.ok) throw new Error(`${response.status} ${response.url}`)
+          return response.arrayBuffer()
+        }),
+        // Text selection and in-page jumps.
+        import("@7mile/enhanced-typst-svg/dist/index.min.js"),
+        renderer.init({ getModule: () => fetch(wasmUrl) }),
+      ])
+
+      // The document draws from its session, so the session has to stay open.
+      renderer.runWithSession(async session => {
+        const view = await renderer.renderDom({
+          renderSession: session,
+          container: this,
+          pixelPerPt: 4.5,
+          domScale: scale,
+        })
+        view.addChangement(["new", new Uint8Array(artifact) as never])
+        addEventListener("resize", () => view.addViewportChange())
+        addEventListener("scroll", () => view.addViewportChange())
+        await new Promise(() => {})
+      })
+    }
+  }
+
+  customElements.define("typst-dom", TypstDom)
+</script>

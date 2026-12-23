@@ -1,0 +1,36 @@
+---
+import Contacts from "../components/Contacts.astro"
+import Layout from "../layouts/Layout.astro"
+import { formatDate, getPosts, postUrl } from "../lib/posts"
+
+const posts = await getPosts()
+---
+
+<Layout title="All posts">
+  <Contacts slot="contacts" />
+  <ol style="list-style: none">
+    {
+      posts.map(post => (
+        <li>
+          <article
+            class="post-list-item"
+            itemscope
+            itemtype="http://schema.org/Article"
+          >
+            <header>
+              <h2>
+                <a href={postUrl(post)} itemprop="url">
+                  <span itemprop="headline">{post.data.title}</span>
+                </a>
+              </h2>
+              <small>{formatDate(post.data.date)}</small>
+            </header>
+            <section class="post-list-item-excerpt">
+              <p itemprop="description">{post.data.description}</p>
+            </section>
+          </article>
+        </li>
+      ))
+    }
+  </ol>
+</Layout>

@@ -1,36 +1,70 @@
-name: Gatsby Publish
+name: Build and deploy
 
 on:
   push:
     branches:
       - main
-  
+  pull_request:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
   repository_dispatch:
-    type: ["content-update"]
+    types: [content-update]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # Install fonts
+      # The Typst template typesets Chinese text in Noto Serif CJK
       - name: Install fonts
         run: |
+          sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra
-          fc-cache -f -v
 
-      # Pull blog repo and deploy
       - uses: actions/checkout@v4
         with:
-          submodules: 'true'
-          token: ${{ secrets.ACCESS_TOKEN }}
-          path: blog-ng
-      - uses: enriikke/gatsby-gh-pages-action@v2
+          submodules: true
+
+      - uses: actions/setup-node@v4
         with:
-          access-token: ${{ secrets.ACCESS_TOKEN }}
-          git-config-name: seven-mile
-          git-config-email: i@7li.moe
-          deploy-repo: seven-mile.github.io
-          deploy-branch: master
-          working-dir: blog-ng
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
+      - name: Publish to seven-mile.github.io
+        working-directory: dist
+        env:
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+        run: |
+          git init --initial-branch=master
+          git config user.name seven-mile
+          git config user.email i@7li.moe
+          git add --all
+          git commit --message "deploy ${GITHUB_REPOSITORY}@${GITHUB_SHA}"
+          git push --force \
+            "https://x-access-token:${ACCESS_TOKEN}@github.com/seven-mile/seven-mile.github.io.git" \
+            master
