@@ -88,3 +88,14 @@ const revision = execFileSync("git", ["rev-parse", "HEAD"], {
     </div>
   </body>
 </html>
+
+<script>
+  // Cloudflare hides email addresses in the HTML it serves, and adds a script
+  // that restores them. The router runs a script only once unless it is marked,
+  // so mark that one to restore the addresses on every page.
+  document.addEventListener("astro:before-swap", event => {
+    event.newDocument
+      .querySelector('script[src*="/email-decode.min.js"]')
+      ?.setAttribute("data-astro-rerun", "")
+  })
+</script>
