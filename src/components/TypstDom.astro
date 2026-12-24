@@ -26,7 +26,15 @@ const { src } = Astro.props
   Object.assign(window, { typstBindSvgDom() {} })
 
   class TypstDom extends HTMLElement {
+    #left = new AbortController()
+
+    disconnectedCallback() {
+      this.#left.abort()
+    }
+
     async connectedCallback() {
+      this.#left = new AbortController()
+      const { signal } = this.#left
       const scale = Number(this.dataset.scale)
       this.style.setProperty("--typst-dom-scale", String(scale))
 
@@ -41,7 +49,9 @@ const { src } = Astro.props
         renderer.init({ getModule: () => fetch(wasmUrl) }),
       ])
 
-      // The document draws from its session, so the session has to stay open.
+      if (signal.aborted) return
+      // The document draws from its session, so the session has to stay open
+      // until the reader goes to another page.
       renderer.runWithSession(async session => {
         const view = await renderer.renderDom({
           renderSession: session,
@@ -50,9 +60,12 @@ const { src } = Astro.props
           domScale: scale,
         })
         view.addChangement(["new", new Uint8Array(artifact) as never])
-        addEventListener("resize", () => view.addViewportChange())
-        addEventListener("scroll", () => view.addViewportChange())
-        await new Promise(() => {})
+        addEventListener("resize", () => view.addViewportChange(), { signal })
+        addEventListener("scroll", () => view.addViewportChange(), { signal })
+        await new Promise(resolve => {
+          if (signal.aborted) resolve(undefined)
+          signal.addEventListener("abort", resolve)
+        })
       })
     }
   }

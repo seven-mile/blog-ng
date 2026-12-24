@@ -7,6 +7,7 @@ import "../styles/typst.css"
 
 import { execFileSync } from "node:child_process"
 import { getImage } from "astro:assets"
+import { ClientRouter } from "astro:transitions"
 import favicon from "../assets/favicon.png"
 import { site } from "../site"
 
@@ -27,7 +28,7 @@ const revision = execFileSync("git", ["rev-parse", "HEAD"], {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,6 +51,8 @@ const revision = execFileSync("git", ["rev-parse", "HEAD"], {
     <link rel="icon" href={icon.src} type="image/png" />
     <link rel="apple-touch-icon" href={touchIcon.src} />
     <link rel="manifest" href="/manifest.webmanifest" />
+    {/* Swaps pages in place, as Gatsby did, instead of reloading. */}
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <div class="global-wrapper" data-is-root-path={String(isRootPath)}>
