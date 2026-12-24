@@ -68,14 +68,17 @@ const drawnInBrowser =
 
 <script>
   // Images are scaled to the column, so let a click open the full size.
-  for (const image of document.querySelectorAll<HTMLImageElement>(
-    ".blog-post section :is(p, li) > img",
-  )) {
-    const link = document.createElement("a")
-    link.href = image.src
-    link.target = "_blank"
-    link.rel = "noopener"
-    image.replaceWith(link)
-    link.append(image)
-  }
+  // The router runs this script once, but fires the event for every page.
+  document.addEventListener("astro:page-load", () => {
+    for (const image of document.querySelectorAll<HTMLImageElement>(
+      ".blog-post section :is(p, li) > img",
+    )) {
+      const link = document.createElement("a")
+      link.href = image.src
+      link.target = "_blank"
+      link.rel = "noopener"
+      image.replaceWith(link)
+      link.append(image)
+    }
+  })
 </script>
