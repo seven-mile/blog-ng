@@ -52,6 +52,7 @@
   --fontSize-6: 2.488rem;
   --fontSize-7: 2.986rem;
   --color-primary: #005b99;
+  --color-ink: black;
   --color-text: #2e353f;
   --color-text-light: #4f5969;
   --color-heading: #1a202c;
@@ -70,6 +71,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --color-primary: #7db9de;
+    --color-ink: #e6e6e6;
     --color-text: #c6ced8;
     --color-text-light: #98a4b3;
     --color-heading: #e3e8ee;
@@ -124,8 +126,13 @@ body {
 
 /* Tight tracking suits large Latin type, but makes Chinese characters collide,
    and Chinese fonts have no italics, so browsers only slant them. */
-:lang(zh) {
+[lang|="zh"] {
   font-family: "Chinese Punctuation", var(--fontFamily-serif);
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+[lang|="zh"] :is(h1, h2, h3, h4, h5, h6, blockquote) {
   font-style: normal;
   letter-spacing: 0;
 }
@@ -421,14 +428,6 @@ a:hover {
   font-family: var(--font-heading);
 }
 
-.blog-post section {
-  font-size: 1.125rem;
-}
-
-.blog-post section :is(p, li):lang(zh) {
-  line-height: 1.8;
-}
-
 .blog-post-nav {
   display: flex;
   gap: var(--spacing-8);
@@ -484,6 +483,7 @@ a:hover {
 
   .miles {
     --tick: var(--color-tick);
+    background-color: var(--color-background);
     position: fixed;
     z-index: 1;
   }
@@ -532,17 +532,6 @@ a:hover {
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.blog-post section > pre {
-  margin-bottom: var(--spacing-8);
-}
-
-.blog-post section :is(p, li, a) > img {
-  display: block;
-  height: auto;
-  margin: 0 auto;
-  max-width: 100%;
-}
-
 .icon-button {
   display: flex;
   justify-content: center;
@@ -560,9 +549,5 @@ a:hover {
   blockquote {
     padding: var(--spacing-0) var(--spacing-0) var(--spacing-0) var(--spacing-4);
     margin-left: var(--spacing-0);
-  }
-  .blog-post section :is(ul, ol) {
-    margin-left: 0;
-    padding-left: var(--spacing-5);
   }
 }
