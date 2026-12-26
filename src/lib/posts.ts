@@ -11,6 +11,13 @@ export async function getPosts() {
 
 export type Post = Awaited<ReturnType<typeof getPosts>>[number]
 
+/** Most of a post is code and formulas, so a tenth of Chinese is a Chinese post. */
+export function postLang(post: Post) {
+  const text = (post.body ?? "").replace(/```[\s\S]*?```/g, "")
+  const chinese = text.match(/\p{Script=Han}/gu)?.length ?? 0
+  return chinese > text.length / 10 ? "zh-Hans" : "en"
+}
+
 export const postUrl = (post: Post) => `/${post.id}/`
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {

@@ -100,6 +100,16 @@
   overflow: hidden;
 }
 
+/* The glyphs carry no sign of a link, so the layer underlines it. */
+.typst-text-layer a {
+  text-decoration: underline 1px var(--color-primary);
+  text-underline-offset: 0.15em;
+}
+
+.typst-text-layer a:hover {
+  text-decoration-thickness: 2px;
+}
+
 .typst-text-layer ::selection {
   background: transparent;
   color: transparent;

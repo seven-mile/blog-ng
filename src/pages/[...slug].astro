@@ -3,7 +3,7 @@ import { render } from "astro:content"
 import Bio from "../components/Bio.astro"
 import TypstDom from "../components/TypstDom.astro"
 import Layout from "../layouts/Layout.astro"
-import { formatDate, getPosts, postUrl } from "../lib/posts"
+import { formatDate, getPosts, postLang, postUrl } from "../lib/posts"
 import { backendFor } from "../typst/config"
 
 export async function getStaticPaths() {
@@ -26,7 +26,7 @@ const drawnInBrowser =
       <h1 itemprop="headline">{post.data.title}</h1>
       <p>{formatDate(post.data.date)}</p>
     </header>
-    <section itemprop="articleBody">
+    <section itemprop="articleBody" lang={postLang(post)}>
       {
         drawnInBrowser ? (
           <TypstDom src={`/typst/${post.id}.multi.sir`} />

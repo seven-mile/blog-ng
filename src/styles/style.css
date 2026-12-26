@@ -81,6 +81,16 @@ body {
   font-family: var(--font-body);
   font-size: var(--fontSize-1);
   color: var(--color-text);
+  /* A thin gap between Chinese and Latin text, without typing spaces. */
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+}
+
+/* Tight tracking suits large Latin type, but makes Chinese characters collide,
+   and Chinese fonts have no italics, so browsers only slant them. */
+:lang(zh) {
+  font-style: normal;
+  letter-spacing: 0;
 }
 
 footer {
@@ -106,6 +116,7 @@ h6 {
   margin-bottom: var(--spacing-6);
   line-height: var(--lineHeight-tight);
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 h2,
@@ -161,6 +172,7 @@ h6 > a {
 
 p {
   line-height: var(--lineHeight-relaxed);
+  text-wrap: pretty;
   --baseline-multiplier: 0.179;
   --x-height-multiplier: 0.35;
   margin: var(--spacing-0) var(--spacing-0) var(--spacing-8) var(--spacing-0);
@@ -233,9 +245,14 @@ a {
   color: var(--color-primary);
 }
 
-a:hover,
-a:focus {
+a:hover {
   text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 /* Custom classes */
@@ -261,7 +278,11 @@ a:focus {
 }
 
 .main-subtitle {
+  font-family: var(--font-heading);
   font-size: var(--fontSize-3);
+  font-weight: var(--fontWeight-light);
+  color: var(--color-heading);
+  line-height: var(--lineHeight-tight);
   margin: 0;
 }
 
@@ -284,11 +305,20 @@ a:focus {
 .post-list-item h2 {
   font-size: var(--fontSize-5);
   font-weight: var(--fontWeight-light);
-  /* color: var(--color-primary); */
-  text-decoration: underline;
-  text-decoration-thickness: 0.05em;
   margin-bottom: var(--spacing-2);
   margin-top: var(--spacing-0);
+}
+
+/* On the link itself, not inherited through it, so every browser draws it. */
+.post-list-item h2 a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.12em;
+  transition: color 0.15s;
+}
+
+.post-list-item h2 a:hover {
+  color: var(--color-primary);
 }
 
 .post-list-item header {
@@ -366,8 +396,8 @@ a:focus {
     padding: var(--spacing-0) var(--spacing-0) var(--spacing-0) var(--spacing-4);
     margin-left: var(--spacing-0);
   }
-  ul,
-  ol {
-    list-style-position: inside;
+  .blog-post section :is(ul, ol) {
+    margin-left: 0;
+    padding-left: var(--spacing-5);
   }
 }
