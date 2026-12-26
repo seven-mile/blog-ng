@@ -1,0 +1,156 @@
+/*
+ * Markdown posts, set like the Typst ones: same size, spacing and signs, after
+ * content/_typst_ts_tmpl/template.typ. 1.17rem is its 16pt text on the page,
+ * `domScale` in src/typst/config.ts.
+ */
+
+.blog-post section {
+  color: var(--color-ink);
+  font-size: 1.17rem;
+  line-height: 1.5;
+}
+
+.blog-post section p {
+  line-height: inherit;
+}
+
+/* Justified, unless long code or a narrow screen would tear a line apart. */
+@media (width >= 42rem) {
+  .blog-post section[lang="en"] > p:not(:has(code)) {
+    hyphens: auto;
+    text-align: justify;
+  }
+
+  /* Safari cannot spread a line over its Chinese characters. It would only
+     widen the spaces around Latin words. */
+  @supports (text-justify: inter-character) {
+    .blog-post section[lang|="zh"] > p:not(:has(code)) {
+      text-align: justify;
+    }
+  }
+}
+
+/* Chinese breaks anywhere, so only the last line of a paragraph is short. */
+.blog-post section[lang|="zh"] p {
+  text-wrap: wrap;
+}
+
+.blog-post section :is(p, ul, ol, pre, table, blockquote) {
+  margin: 0.75em 0;
+}
+
+.blog-post section :is(h2, h3, h4, h5, h6) {
+  color: inherit;
+  font-weight: var(--fontWeight-bold);
+  letter-spacing: 0;
+  line-height: 1.3;
+  margin: 1.4em 0 0.25em;
+}
+
+.blog-post section :is(h2, h3, h4, h5, h6) + * {
+  margin-top: 0;
+}
+
+.blog-post section h2 {
+  font-size: 1.2em;
+}
+
+.blog-post section h3 {
+  font-size: 1.1em;
+}
+
+.blog-post section :is(h4, h5, h6) {
+  font-size: 1em;
+}
+
+.blog-post section :is(ul, ol) {
+  padding-left: 1.25em;
+}
+
+.blog-post section li,
+.blog-post section li > :is(ul, ol) {
+  margin: 0.3em 0;
+}
+
+.blog-post section blockquote {
+  border-left-width: 2px;
+  font-size: inherit;
+  padding-left: 1em;
+}
+
+/* A faint line under a link, over which the ink runs on hover, like the ruler at
+   the top of the page. */
+.blog-post section a:not(:has(img)) {
+  background:
+    linear-gradient(var(--color-primary) 0 0) 0 100% / var(--ink, 0%) 1px
+      no-repeat,
+    linear-gradient(var(--color-link-line) 0 0) 0 100% / 100% 1px no-repeat;
+  color: inherit;
+  padding-bottom: 0.05em;
+  text-decoration: none;
+  transition:
+    background-size 0.35s cubic-bezier(0.2, 0, 0, 1),
+    color 0.2s;
+}
+
+.blog-post section a:is(:hover, :focus-visible) {
+  --ink: 100%;
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-post section a:not(:has(img)) {
+    transition: none;
+  }
+}
+
+/* Rows on hairlines, under a header that ends in the ruler of the home page. */
+.blog-post section table {
+  font-size: 0.9em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.blog-post section :is(th, td) {
+  border-bottom: 1px solid var(--color-accent);
+  padding: 0.55em 1.5em 0.55em 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.blog-post section :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.blog-post section th {
+  border: 0;
+  color: var(--color-text-light);
+  font-weight: var(--fontWeight-normal);
+  padding-bottom: 0.9em;
+}
+
+.blog-post section thead {
+  background:
+    linear-gradient(90deg, var(--color-tick) 1px, transparent 0) 0 100% / 28px
+      10px repeat-x,
+    linear-gradient(90deg, var(--color-tick) 1px, transparent 0) 0 100% / 4px
+      5px repeat-x;
+}
+
+@media (width < 42rem) {
+  .blog-post section table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .blog-post section :is(th, td) {
+    padding-right: 1em;
+  }
+}
+
+.blog-post section :is(p, li, a) > img {
+  border-radius: 4px;
+  display: block;
+  height: auto;
+  margin: 0.75em auto;
+  max-width: 100%;
+}

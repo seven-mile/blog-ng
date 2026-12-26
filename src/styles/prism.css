@@ -1,7 +1,8 @@
 /* Code: Prism's markup in the site's own colors. */
 
 [class*="language-"] {
-  font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  font-family:
+    "Source Code Pro Variable", ui-monospace, Menlo, Consolas, monospace;
   font-style: normal;
   hyphens: none;
   tab-size: 4;
@@ -11,10 +12,18 @@
 pre[class*="language-"] {
   background: var(--color-code-background);
   border-radius: 4px;
-  font-size: 0.875rem;
-  line-height: 1.6;
+  font-size: 0.83em;
+  line-height: 1.55;
   overflow: auto;
-  padding: var(--spacing-4);
+  padding: 0.75em 0.9em;
+}
+
+/* The name of the language, in the corner where the Typst template puts it. */
+pre[data-language]:not([data-language="plaintext"])::before {
+  color: var(--color-text-light);
+  content: attr(data-language);
+  float: right;
+  margin-left: 1em;
 }
 
 pre[class*="language-"] code {
@@ -22,11 +31,13 @@ pre[class*="language-"] code {
 }
 
 :not(pre) > code[class*="language-"] {
-  background: var(--color-code-background);
-  border-radius: 3px;
-  font-size: 0.875em;
+  background: var(--color-chip);
+  border-radius: 0.25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  font-size: 0.86em;
   overflow-wrap: anywhere;
-  padding: 0.15em 0.3em;
+  padding: 0.08em 0.3em 0.12em;
 }
 
 .token:is(.comment, .prolog, .doctype, .cdata, .punctuation, .operator) {
