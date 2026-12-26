@@ -26,7 +26,6 @@
   @supports (text-justify: inter-character) {
     .blog-post section[lang|="zh"] > p:not(:has(code)) {
       text-align: justify;
-      text-justify: inter-character;
     }
   }
 }
