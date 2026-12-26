@@ -100,6 +100,16 @@
   overflow: hidden;
 }
 
+/* The glyphs carry no sign of a link, so the layer underlines it. */
+.typst-text-layer a {
+  text-decoration: underline 1px var(--color-primary);
+  text-underline-offset: 0.15em;
+}
+
+.typst-text-layer a:hover {
+  text-decoration-thickness: 2px;
+}
+
 .typst-text-layer ::selection {
   background: transparent;
   color: transparent;
@@ -141,4 +151,22 @@
 .typst-html img {
   height: auto;
   max-width: 100%;
+}
+
+/*
+ * Dark mode. Typst fixes its colors at build time, so turn the whole sheet
+ * around: black ink becomes light, and hues stay. Pictures are turned back.
+ */
+@media (prefers-color-scheme: dark) {
+  .typst-svg,
+  .typst-app,
+  .typst-html .typst-frame {
+    --color-primary: #005b99;
+    filter: invert(0.9) hue-rotate(180deg);
+  }
+
+  .typst-svg use[href^="#typst-image"],
+  .typst-app image {
+    filter: invert(1) hue-rotate(180deg);
+  }
 }

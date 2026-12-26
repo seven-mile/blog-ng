@@ -1,0 +1,122 @@
+---
+/**
+ * The quiet days between two posts, one tick each, with a longer one every
+ * seventh. Time runs backwards, like the list of posts: the first tick is the
+ * later day.
+ */
+import { formatDay, quietDays, today } from "../lib/dates"
+
+interface Props {
+  /** The later day. Leave it out to count up to today. */
+  from?: Date
+  to: Date
+}
+
+const { from, to } = Astro.props
+const { weeks, label } = quietDays(from ?? today(), to, !from)
+---
+
+<quiet-days data-from={from && formatDay(from)} data-to={formatDay(to)}>
+  {
+    weeks.map((width, week) => (
+      <i style={`--week:${week}${width < 28 ? `;width:${width}px` : ""}`} />
+    ))
+  }
+  <span style={`--week:${weeks.length}`}>{label}</span>
+</quiet-days>
+
+<style is:global>
+  quiet-days {
+    --tick: var(--color-tick);
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.625rem;
+  }
+
+  /* One week: a long tick, then six short ones, 4px apart. */
+  quiet-days i {
+    background:
+      linear-gradient(var(--tick) 0 0) 0 100% / 1px 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 4px) 0
+        100% / 100% 50% no-repeat;
+    height: 0.875rem;
+    width: 28px;
+  }
+
+  quiet-days i:nth-last-child(2) {
+    margin-right: 0.5rem;
+  }
+
+  quiet-days span {
+    color: var(--color-text-light);
+    font-size: 0.875rem;
+    font-variant-numeric: oldstyle-nums;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Up to today: the first tick is now, and the days come in one by one. */
+  quiet-days:not([data-from]) i:first-child {
+    background:
+      linear-gradient(var(--color-primary) 0 0) 0 100% / 2px 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 4px)
+        100% 100% / calc(100% - 4px) 50% no-repeat;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    quiet-days:not([data-from]) :is(i, span) {
+      animation: day-passes 0.4s calc(var(--week) * 7ms) backwards;
+    }
+  }
+
+  @keyframes day-passes {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { dayAfter, formatDate, quietDays, today } from "../lib/dates"
+
+  class QuietDays extends HTMLElement {
+    connectedCallback() {
+      const label = this.querySelector("span")!
+      const live = !this.dataset.from
+      const from = live ? today() : new Date(this.dataset.from!)
+      const { weeks, label: text } = quietDays(
+        from,
+        new Date(this.dataset.to!),
+        live,
+      )
+
+      // The days go on without a build, so add those since the last one.
+      if (label.textContent !== text) {
+        label.textContent = text
+        const drawn = this.querySelectorAll("i")
+        weeks.forEach((width, week) => {
+          const element = drawn[week] ?? document.createElement("i")
+          element.style.width = `${width}px`
+          element.style.setProperty("--week", String(week))
+          if (!drawn[week]) label.before(element)
+        })
+        for (const extra of [...drawn].slice(weeks.length)) extra.remove()
+      }
+
+      // Every day has a date, even one on which nothing happened.
+      this.onpointermove = event => {
+        const week = [...this.querySelectorAll("i")].indexOf(
+          event.target as HTMLElement,
+        )
+        if (event.pointerType !== "mouse" || week < 0) return
+        const { left } = (event.target as HTMLElement).getBoundingClientRect()
+        const day = week * 7 + Math.max(0, Math.floor((event.clientX - left) / 4))
+        label.textContent = formatDate(dayAfter(from, -day))
+      }
+      this.onpointerleave = () => (label.textContent = text)
+    }
+  }
+
+  customElements.define("quiet-days", QuietDays)
+</script>

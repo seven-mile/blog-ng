@@ -1,5 +1,6 @@
 ---
-import "@fontsource/source-serif-pro"
+import "@fontsource-variable/source-serif-4"
+import "@fontsource-variable/source-serif-4/wght-italic.css"
 import "../styles/normalize.css"
 import "../styles/style.css"
 import "../styles/prism.css"
@@ -28,11 +29,21 @@ const revision = execFileSync("git", ["rev-parse", "HEAD"], {
 ---
 
 <!doctype html>
-<html lang="en" transition:animate="none">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#12171e"
+      media="(prefers-color-scheme: dark)"
+    />
     <title>{title} | {site.title}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
@@ -64,7 +75,7 @@ const revision = execFileSync("git", ["rev-parse", "HEAD"], {
                 <h1 class="main-heading">
                   <a href="/">{site.title}</a>
                 </h1>
-                <h4 class="main-subtitle">{site.description}</h4>
+                <p class="main-subtitle" lang="zh-Hans">{site.description}</p>
               </div>
               <span style="flex-grow: 1" />
               <div class="main-contacts">

@@ -1,4 +1,4 @@
-import { glob as globFiles } from "node:fs/promises"
+import { glob as globFiles, readFile } from "node:fs/promises"
 import path from "node:path"
 import { defineCollection } from "astro:content"
 import type { Loader } from "astro/loaders"
@@ -35,7 +35,8 @@ const typstLoader: Loader = {
             : backend === "html"
               ? renderHtml(file)
               : ""
-        store.set({ id, data, filePath: file, rendered: { html } })
+        const body = await readFile(file, "utf8")
+        store.set({ id, data, body, filePath: file, rendered: { html } })
         logger.info(`${id} (${backend})`)
       }
     }
