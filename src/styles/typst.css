@@ -102,12 +102,13 @@
 
 /* The glyphs carry no sign of a link, so the layer underlines it. */
 .typst-text-layer a {
-  text-decoration: underline 1px var(--color-primary);
+  text-decoration: underline 1px var(--color-link-line);
   text-underline-offset: 0.15em;
+  transition: text-decoration-color 0.2s;
 }
 
 .typst-text-layer a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-primary);
 }
 
 .typst-text-layer ::selection {
@@ -162,6 +163,7 @@
   .typst-app,
   .typst-html .typst-frame {
     --color-primary: #005b99;
+    --color-link-line: #8fb3cd;
     filter: invert(0.9) hue-rotate(180deg);
   }
 

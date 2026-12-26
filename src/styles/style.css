@@ -59,6 +59,8 @@
   --color-heading-black: black;
   --color-accent: #d1dce5;
   --color-tick: #a9b9c6;
+  --color-link-line: #8fb3cd;
+  --color-chip: #edf3f7;
   --color-background: white;
   --color-code-background: #f3f6f9;
   --color-code-string: #3d7a4e;
@@ -78,6 +80,8 @@
     --color-heading-black: #f4f6f8;
     --color-accent: #34404e;
     --color-tick: #4d5c6c;
+    --color-link-line: #4a7390;
+    --color-chip: #1d2731;
     --color-background: #12171e;
     --color-code-background: #1a212a;
     --color-code-string: #93c49f;
@@ -435,9 +439,20 @@ a:hover {
   text-wrap: balance;
 }
 
-.blog-post-nav a {
-  text-decoration-thickness: 0.05em;
-  text-underline-offset: 0.15em;
+.blog-post-nav a,
+.global-wrapper > footer a {
+  color: inherit;
+  text-decoration: underline 1px var(--color-link-line);
+  text-underline-offset: 0.25em;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+
+.blog-post-nav a:hover,
+.global-wrapper > footer a:hover {
+  color: var(--color-primary);
+  text-decoration-color: currentColor;
 }
 
 .blog-post-nav [rel="next"] {
