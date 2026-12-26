@@ -29,6 +29,8 @@ Publishing to Cloudflare needs these under the repository's Actions settings:
 
 Posts live in the `content` submodule, as `blog/<slug>.md`, `blog/<slug>.typ` or `blog/<slug>/index.{md,typ}`.
 
+A post can have a look of its own: write a component in `src/looks` and add it to the list in [`src/looks/index.ts`](src/looks/index.ts) under the post's slug.
+
 ## Typst backends
 
 | Backend         | Typeset by           | Look                       | JavaScript  |

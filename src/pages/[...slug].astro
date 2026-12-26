@@ -3,6 +3,7 @@ import { render } from "astro:content"
 import Bio from "../components/Bio.astro"
 import TypstDom from "../components/TypstDom.astro"
 import Layout from "../layouts/Layout.astro"
+import { looks } from "../looks"
 import { countDays, formatDate, formatDay } from "../lib/dates"
 import { getPosts, postLang, postUrl, type Post } from "../lib/posts"
 import { backendFor } from "../typst/config"
@@ -17,6 +18,7 @@ export async function getStaticPaths() {
 
 const { post, previous, next } = Astro.props
 const { Content } = await render(post)
+const Look = looks[post.id]
 const drawnInBrowser =
   post.collection === "typst" && backendFor(post.id) === "dom"
 
@@ -44,6 +46,10 @@ function distance(other: Post) {
       {
         drawnInBrowser ? (
           <TypstDom src={`/typst/${post.id}.multi.sir`} />
+        ) : Look ? (
+          <Look>
+            <Content />
+          </Look>
         ) : (
           <Content />
         )
