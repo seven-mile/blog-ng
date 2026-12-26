@@ -19,12 +19,3 @@ export function postLang(post: Post) {
 }
 
 export const postUrl = (post: Post) => `/${post.id}/`
-
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "long",
-  day: "2-digit",
-  timeZone: "UTC",
-})
-
-export const formatDate = (date: Date) => dateFormat.format(date)

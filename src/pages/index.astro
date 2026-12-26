@@ -1,29 +1,37 @@
 ---
 import Contacts from "../components/Contacts.astro"
 import Layout from "../layouts/Layout.astro"
-import { formatDate, getPosts, postUrl } from "../lib/posts"
+import Days from "../components/Days.astro"
+import { formatDate, formatDay } from "../lib/dates"
+import { getPosts, postLang, postUrl } from "../lib/posts"
 
 const posts = await getPosts()
 ---
 
 <Layout title="All posts">
   <Contacts slot="contacts" />
-  <ol style="list-style: none">
+  <ol class="post-list">
     {
-      posts.map(post => (
+      posts.map((post, index) => (
         <li>
+          <Days from={posts[index - 1]?.data.date} to={post.data.date} />
           <article
             class="post-list-item"
             itemscope
             itemtype="http://schema.org/Article"
           >
             <header>
-              <h2>
+              <h2 transition:name={`title-${post.id}`}>
                 <a href={postUrl(post)} itemprop="url">
                   <span itemprop="headline">{post.data.title}</span>
                 </a>
               </h2>
-              <small>{formatDate(post.data.date)}</small>
+              <p class="post-meta">
+                <time datetime={formatDay(post.data.date)}>
+                  {formatDate(post.data.date)}
+                </time>
+                {postLang(post) === "zh-Hans" && <span lang="zh-Hans">中文</span>}
+              </p>
             </header>
             <section class="post-list-item-excerpt">
               <p itemprop="description">{post.data.description}</p>

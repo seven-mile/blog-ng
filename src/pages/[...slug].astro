@@ -3,7 +3,8 @@ import { render } from "astro:content"
 import Bio from "../components/Bio.astro"
 import TypstDom from "../components/TypstDom.astro"
 import Layout from "../layouts/Layout.astro"
-import { formatDate, getPosts, postLang, postUrl } from "../lib/posts"
+import { countDays, formatDate, formatDay } from "../lib/dates"
+import { getPosts, postLang, postUrl, type Post } from "../lib/posts"
 import { backendFor } from "../typst/config"
 
 export async function getStaticPaths() {
@@ -18,13 +19,26 @@ const { post, previous, next } = Astro.props
 const { Content } = await render(post)
 const drawnInBrowser =
   post.collection === "typst" && backendFor(post.id) === "dom"
+
+function distance(other: Post) {
+  const days = countDays(post.data.date, other.data.date)
+  const count = Math.abs(days) === 1 ? "1 day" : `${Math.abs(days)} days`
+  return `${count} ${days < 0 ? "earlier" : "later"}`
+}
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
+  <div class="miles" aria-hidden="true"></div>
   <article class="blog-post" itemscope itemtype="http://schema.org/Article">
     <header>
-      <h1 itemprop="headline">{post.data.title}</h1>
-      <p>{formatDate(post.data.date)}</p>
+      <h1 itemprop="headline" transition:name={`title-${post.id}`}>
+        {post.data.title}
+      </h1>
+      <p class="post-meta">
+        <time datetime={formatDay(post.data.date)}>
+          {formatDate(post.data.date)}
+        </time>
+      </p>
     </header>
     <section itemprop="articleBody" lang={postLang(post)}>
       {
@@ -40,29 +54,25 @@ const drawnInBrowser =
       <Bio />
     </footer>
   </article>
-  <nav class="blog-post-nav">
-    <ul
-      style="display: flex; flex-wrap: wrap; justify-content: space-between; list-style: none; padding: 0"
-    >
-      <li>
-        {
-          previous && (
-            <a href={postUrl(previous)} rel="prev">
-              ← {previous.data.title}
-            </a>
-          )
-        }
-      </li>
-      <li>
-        {
-          next && (
-            <a href={postUrl(next)} rel="next">
-              {next.data.title} →
-            </a>
-          )
-        }
-      </li>
-    </ul>
+  <nav class="blog-post-nav" aria-label="Other posts">
+    {
+      previous && (
+        <a href={postUrl(previous)} rel="prev">
+          <small>← {distance(previous)}</small>
+          <br />
+          {previous.data.title}
+        </a>
+      )
+    }
+    {
+      next && (
+        <a href={postUrl(next)} rel="next">
+          <small>{distance(next)} →</small>
+          <br />
+          {next.data.title}
+        </a>
+      )
+    }
   </nav>
 </Layout>
 
