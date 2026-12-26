@@ -1,7 +1,7 @@
-# Response headers for Cloudflare Pages. GitHub Pages ignores this file.
+# Response headers for Cloudflare Pages
 
-# Same lifetime as on GitHub Pages. Without it, browsers check each prefetched
-# page again on click, which makes navigation slower.
+# Without this, browsers check each prefetched page again on click, which makes
+# navigation slower.
 /*
   Cache-Control: public, max-age=600
 

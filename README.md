@@ -16,7 +16,7 @@ npm run dev
 
 ## Deployment
 
-Every push to `main` is published to both Cloudflare Pages and GitHub Pages while [7li.moe](https://7li.moe) moves from GitHub to Cloudflare. Response headers for Cloudflare are in [`public/_headers`](public/_headers).
+Every push to `main` is published to [7li.moe](https://7li.moe) on Cloudflare Pages. Response headers are in [`public/_headers`](public/_headers).
 
 Each pull request from this repository is published to Cloudflare Pages at a `pr-<number>` address, linked from the pull request. Previews are public, but search engines are told not to index them.
 
