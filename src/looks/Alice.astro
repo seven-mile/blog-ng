@@ -1,0 +1,306 @@
+---
+/**
+ * A voyage. The reader's ship sails along the horizon as the page scrolls, and
+ * the day goes with it. Alice is written lightly, and slips away from whoever
+ * reaches for her. Only at sunset, beside another ship's mast, does she stay.
+ */
+const text = await Astro.slots.render("default")
+const parts = text.split(/(<[^>]*>)/)
+const last = parts.findLastIndex(part => part.includes("Alice"))
+const html = parts
+  .map((part, i) =>
+    part.startsWith("<")
+      ? part
+      : part.replaceAll(
+          "Alice",
+          `<span class="${i === last ? "alice-found" : "alice-name"}" lang="en">Alice</span>`,
+        ),
+  )
+  .join("")
+---
+
+<div class="alice">
+  <div class="alice-sky" aria-hidden="true">
+    <div class="alice-dusk"></div>
+    <div class="alice-sun"></div>
+  </div>
+  <Fragment set:html={html} />
+  <div class="alice-sea" aria-hidden="true">
+    <div class="alice-evening-sea"></div>
+    <svg class="alice-mast" viewBox="0 0 40 44">
+      <path d="M20 44V4M21 8L31 34H21ZM18 14L9 34H18Z"></path>
+    </svg>
+    <div class="alice-ship">
+      <svg viewBox="0 0 40 44">
+        <path d="M19 37V5M21 8L33 33H21ZM17 13L8 33H17Z"></path>
+        <path class="alice-hull" d="M5 37H36L31 43H10Z"></path>
+      </svg>
+    </div>
+    <div class="alice-water"></div>
+  </div>
+</div>
+
+<style is:global>
+  :root:has(.alice) {
+    --sea-height: 3.5rem;
+    --sky: linear-gradient(#f3f8fb, #ffffff 60%, #eaf2f7);
+    --dusk: linear-gradient(#e9e6f0, #f8e3d8 45%, #ffcfa3);
+    --sun: #ffb27a;
+    --sea: #dfeaf1;
+    --evening-sea: linear-gradient(#efb794, #c9a5ac);
+    --rig: #2f5876;
+    --sail: #fffdf9;
+    --found: #a83a12;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:has(.alice) {
+      --sky: linear-gradient(#0c1118, #12171e 60%, #172230);
+      --dusk: linear-gradient(#141424, #2c1d30 50%, #55292a);
+      --sun: #8c3f27;
+      --sea: #1a2632;
+      --evening-sea: linear-gradient(#43242b, #21192a);
+      --rig: #a9c4d8;
+      --sail: #2b3a4a;
+      --found: #ffb384;
+    }
+  }
+
+  /* The horizon takes the place of the ruler. */
+  :root:has(.alice) .miles {
+    display: none;
+  }
+
+  :root:has(.alice) body {
+    padding-bottom: var(--sea-height);
+  }
+
+  :root:has(.alice) .blog-post h1 {
+    font-size: clamp(2.6rem, 9vw, 4rem);
+    font-style: italic;
+    margin-top: 12svh;
+  }
+
+  .alice {
+    line-height: 2;
+    padding-bottom: 22svh;
+    view-timeline: --voyage;
+  }
+
+  .blog-post .alice > p {
+    margin: 0 0 1em;
+    text-indent: 2em;
+  }
+
+  .blog-post .alice blockquote {
+    border: 0;
+    margin: 12svh 0 4em;
+    padding: 0;
+  }
+
+  /* The open sea before the last lines. */
+  .blog-post .alice > p:nth-last-of-type(2) {
+    margin-top: 45svh;
+  }
+
+  .blog-post .alice > p:last-of-type {
+    margin-top: 3em;
+    text-align: right;
+  }
+
+  .alice-name {
+    color: var(--color-text-light);
+    font-weight: 300;
+    transition:
+      opacity 1.6s 0.3s,
+      filter 1.6s 0.3s;
+  }
+
+  .alice-name:hover {
+    filter: blur(3px);
+    opacity: 0;
+    transition-delay: 0s;
+    transition-duration: 0.5s;
+  }
+
+  .alice-found {
+    color: var(--found);
+    font-weight: 500;
+  }
+
+  .alice-sky,
+  .alice-dusk {
+    background: var(--sky);
+    inset: 0;
+    position: fixed;
+    z-index: -1;
+  }
+
+  .alice-dusk {
+    background: var(--dusk);
+    position: absolute;
+  }
+
+  .alice-sun {
+    aspect-ratio: 1;
+    background: var(--sun);
+    border-radius: 50%;
+    bottom: calc(var(--sea-height) - 3.5rem);
+    left: calc(80vw - 3.5rem);
+    position: absolute;
+    width: 7rem;
+    z-index: -1;
+  }
+
+  .alice-sea {
+    background: var(--sea);
+    bottom: 0;
+    height: var(--sea-height);
+    left: 0;
+    pointer-events: none;
+    position: fixed;
+    right: 0;
+    z-index: 1;
+  }
+
+  .alice-evening-sea,
+  .alice-water {
+    inset: 0;
+    position: absolute;
+  }
+
+  .alice-evening-sea {
+    background: var(--evening-sea);
+  }
+
+  /* The ruler again, as ripples: seven miles from shore to shore. */
+  .alice-water {
+    background:
+      linear-gradient(90deg, var(--rig) 1px, transparent 0) 0 0 /
+        calc(100% / 7) 10px repeat-x,
+      linear-gradient(90deg, var(--rig) 1px, transparent 0) 0 0 /
+        calc(100% / 56) 5px repeat-x;
+    border-top: 1px solid var(--rig);
+    opacity: 0.45;
+  }
+
+  .alice-sea svg {
+    fill: var(--sail);
+    height: 2.75rem;
+    overflow: visible;
+    stroke: var(--rig);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+    width: 2.5rem;
+  }
+
+  .alice-hull {
+    fill: var(--rig);
+  }
+
+  .alice-ship,
+  .alice-mast {
+    bottom: calc(100% - 2px);
+    position: absolute;
+  }
+
+  .alice-ship {
+    left: 4vw;
+    translate: 54vw;
+  }
+
+  /* Hull down: only what stands above the horizon shows. */
+  .alice-mast {
+    clip-path: inset(-10% -10% 0 -10%);
+    left: calc(80vw - 1rem);
+    scale: 0.7;
+    transform-origin: 50% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .alice-ship svg {
+      animation: alice-swell 5s ease-in-out infinite alternate;
+      transform-origin: 50% 100%;
+    }
+  }
+
+  @keyframes alice-swell {
+    from {
+      rotate: -2.5deg;
+    }
+    to {
+      rotate: 2.5deg;
+      translate: 0 1px;
+    }
+  }
+
+  /* Without scroll timelines, the page simply stays at sunset. */
+  @supports (animation-timeline: view()) {
+    .alice-dusk,
+    .alice-evening-sea {
+      animation: alice-dusk ease-in both;
+    }
+
+    .alice-sun {
+      animation: alice-sunset ease-in both;
+    }
+
+    .alice-ship {
+      animation: alice-sail linear both;
+    }
+
+    .alice-mast path {
+      animation: alice-rise ease-out both;
+    }
+
+    .alice-found {
+      animation: alice-dusk ease-in both;
+    }
+
+    /* Apart from the animations, or the minifier merges the two into a
+       shorthand that no browser reads. */
+    .alice
+      :is(
+        .alice-dusk,
+        .alice-evening-sea,
+        .alice-sun,
+        .alice-ship,
+        .alice-mast path,
+        .alice-found
+      ) {
+      animation-range: contain 0% contain 100%;
+      animation-timeline: --voyage;
+    }
+
+    .alice .alice-mast path,
+    .alice .alice-found {
+      animation-range: contain 80% contain 98%;
+    }
+  }
+
+  @keyframes alice-dusk {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes alice-sunset {
+    from {
+      opacity: 0.12;
+      translate: 0 -62svh;
+    }
+  }
+
+  @keyframes alice-sail {
+    from {
+      translate: 0;
+    }
+  }
+
+  @keyframes alice-rise {
+    from {
+      translate: 0 44px;
+    }
+  }
+</style>
