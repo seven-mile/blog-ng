@@ -152,3 +152,21 @@
   height: auto;
   max-width: 100%;
 }
+
+/*
+ * Dark mode. Typst fixes its colors at build time, so turn the whole sheet
+ * around: black ink becomes light, and hues stay. Pictures are turned back.
+ */
+@media (prefers-color-scheme: dark) {
+  .typst-svg,
+  .typst-app,
+  .typst-html .typst-frame {
+    --color-primary: #005b99;
+    filter: invert(0.9) hue-rotate(180deg);
+  }
+
+  .typst-svg use[href^="#typst-image"],
+  .typst-app image {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}

@@ -60,6 +60,30 @@
   --color-heading: #1a202c;
   --color-heading-black: black;
   --color-accent: #d1dce5;
+  --color-background: white;
+  --color-code-background: #f3f6f9;
+  --color-code-string: #3d7a4e;
+  --color-code-number: #9a4d1c;
+  --color-code-name: #7a3e8e;
+  --color-selection: #7db9dea0;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #7db9de;
+    --color-text: #c6ced8;
+    --color-text-light: #98a4b3;
+    --color-heading: #e3e8ee;
+    --color-heading-black: #f4f6f8;
+    --color-accent: #34404e;
+    --color-background: #12171e;
+    --color-code-background: #1a212a;
+    --color-code-string: #93c49f;
+    --color-code-number: #e0a57e;
+    --color-code-name: #c9a2d8;
+    --color-selection: #2f6488;
+  }
 }
 
 /* HTML elements */
@@ -71,6 +95,7 @@
 }
 
 html {
+  background: var(--color-background);
   line-height: var(--lineHeight-normal);
   font-size: var(--fontSize-root);
   -webkit-font-smoothing: antialiased;
@@ -91,6 +116,10 @@ body {
 :lang(zh) {
   font-style: normal;
   letter-spacing: 0;
+}
+
+::selection {
+  background: var(--color-selection);
 }
 
 footer {
