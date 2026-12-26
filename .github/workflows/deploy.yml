@@ -7,8 +7,6 @@ on:
   pull_request:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
-  repository_dispatch:
-    types: [content-update]
 
 permissions:
   contents: read
@@ -27,8 +25,6 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra
 
       - uses: actions/checkout@v4
-        with:
-          submodules: true
 
       - uses: actions/setup-node@v4
         with:
