@@ -14,11 +14,13 @@ npm run dev
 
 `npm run build` writes the site to `dist`. A post that does not compile fails the build.
 
-## Previews
+## Deployment
 
-Each pull request from this repository is published to Cloudflare Pages at a `pr-<number>` address, linked from the pull request. Production stays on GitHub Pages. Previews are public, but search engines are told not to index them.
+Every push to `main` is published to both Cloudflare Pages and GitHub Pages while [7li.moe](https://7li.moe) moves from GitHub to Cloudflare. Response headers for Cloudflare are in [`public/_headers`](public/_headers).
 
-To turn previews on, add these under the repository's Actions settings:
+Each pull request from this repository is published to Cloudflare Pages at a `pr-<number>` address, linked from the pull request. Previews are public, but search engines are told not to index them.
+
+Publishing to Cloudflare needs these under the repository's Actions settings:
 
 - the variable `CLOUDFLARE_ACCOUNT_ID`
 - the secret `CLOUDFLARE_API_TOKEN`, a token with the _Account / Cloudflare Pages / Edit_ permission

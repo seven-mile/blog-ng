@@ -46,17 +46,19 @@ jobs:
           include-hidden-files: true
 
   # Needs the CLOUDFLARE_ACCOUNT_ID variable and the CLOUDFLARE_API_TOKEN secret.
+  # Publishes main as the production site, and each pull request as a preview.
   # Pull requests from forks are skipped, because they cannot read the secret.
-  preview:
+  cloudflare:
     needs: build
     if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      vars.CLOUDFLARE_ACCOUNT_ID != ''
+      vars.CLOUDFLARE_ACCOUNT_ID != '' &&
+      (github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      || github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     environment:
-      name: preview
-      url: ${{ steps.publish.outputs.pages-deployment-alias-url }}
+      name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      url: ${{ steps.publish.outputs.pages-deployment-alias-url || steps.publish.outputs.deployment-url }}
     env:
       PROJECT: blog-ng
       WRANGLER_VERSION: 4.177.0
@@ -78,8 +80,8 @@ jobs:
               --production-branch main
           fi
 
-      # Any branch name other than main makes this a preview deployment
-      - name: Publish the preview
+      # The branch main is production. Any other name makes a preview.
+      - name: Publish to Cloudflare Pages
         id: publish
         uses: cloudflare/wrangler-action@v4
         with:
@@ -89,10 +91,11 @@ jobs:
           command: >-
             pages deploy dist
             --project-name=${{ env.PROJECT }}
-            --branch=pr-${{ github.event.pull_request.number }}
-            --commit-hash=${{ github.event.pull_request.head.sha }}
+            --branch=${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+            --commit-hash=${{ github.event.pull_request.head.sha || github.sha }}
 
-  deploy:
+  # Serves 7li.moe until the domain moves to Cloudflare Pages
+  github-pages:
     needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
