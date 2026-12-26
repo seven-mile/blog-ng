@@ -7,7 +7,6 @@ The source of [7li.moe](https://7li.moe), built with [Astro](https://astro.build
 You need Node.js 22.23.4 or newer, and the Noto Serif CJK fonts for Typst posts.
 
 ```sh
-git submodule update --init
 npm install
 npm run dev
 ```
@@ -27,7 +26,7 @@ Publishing to Cloudflare needs these under the repository's Actions settings:
 
 ## Writing
 
-Posts live in the `content` submodule, as `blog/<slug>.md`, `blog/<slug>.typ` or `blog/<slug>/index.{md,typ}`.
+Posts live in `content/blog`, as `<slug>.md`, `<slug>.typ` or `<slug>/index.{md,typ}`. Drafts can go in `content/drafts`, which Git ignores and the site does not publish.
 
 A post can have a look of its own: write a component in `src/looks` and add it to the list in [`src/looks/index.ts`](src/looks/index.ts) under the post's slug.
 
@@ -47,3 +46,7 @@ TYPST_BACKEND=dom npm run dev
 
 The `svg` backend typesets each post at several page widths, and CSS shows the one that fits the screen.
 Its text is selectable through one invisible HTML layer per width, which `src/typst/text-layer.ts` builds.
+
+## License
+
+The code is under the [BSD Zero Clause License](LICENSE). It does not cover the posts and their images in `content/blog`.
